@@ -26,6 +26,7 @@ The following patches are currently enabled by default:
 - Nameplate range change
 - Large address aware patch
 - Camera rotation skip glitch fix
+- Disable Gluexml Signature Check
 
 The following patches are disabled by default, and can be enabled with command line parameters:
 - Maximum camera distance limit increase")]
@@ -101,6 +102,10 @@ struct Args {
     /// If set, do not patch the fix for the camera sometimes skipping to a random direction when rotated.
     #[clap(long, default_value_t = false, value_parser)]
     no_cameraskipfix: bool
+
+     /// If set, do not patch the glueXML signature check.
+    #[clap(long, default_value_t = false, value_parser)]
+    no_disabel_gluexml_signature_check: bool,
 }
 
 /**
@@ -151,7 +156,15 @@ fn main() -> ExitCode {
     /*
      * PATCHES PATCHES PATCHES PATCHES
      */
-
+    // Disable GlueXML signature checks
+    if !args.no_disabel_gluexml_signature_check {
+        file[0x2f113a] = 0xeb;
+        file[0x2f113b] = 0x19;
+        file[0x2f1158] = 0x03;
+        file[0x2f11a7] = 0x03;
+        file[0x2f11f0] = 0xeb;
+        file[0x2f11f1] = 0xb2;
+    }
     // Large address aware patch
     if !args.no_largeaddressaware {
         const CHARACTERISTICS_OFFSET: usize = 0x126;
