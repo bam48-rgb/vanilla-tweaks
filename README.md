@@ -31,6 +31,7 @@ These are some custom patches for the old 1.12.1 World of Warcraft client, which
   - If you experience inexplicable crashes, try disabling this patch, and if you manage to reproduce them let me know via an issue. The client *should* have no issues being Large Address Aware, but you never know.
 - **Camera skip glitch fix**
   - Fixes the glitch where the camera sometimes skips to face a random direction when rotated.
+- **Disable GlueXML signature check**
 
 ## Usage
 
