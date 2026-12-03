@@ -101,7 +101,7 @@ struct Args {
 
     /// If set, do not patch the fix for the camera sometimes skipping to a random direction when rotated.
     #[clap(long, default_value_t = false, value_parser)]
-    no_cameraskipfix: bool
+    no_cameraskipfix: bool,
 
      /// If set, do not patch the glueXML signature check.
     #[clap(long, default_value_t = false, value_parser)]
