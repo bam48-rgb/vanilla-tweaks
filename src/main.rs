@@ -8,6 +8,8 @@ use std::process::ExitCode;
 use std::ffi::OsString;
 use std::ffi::CString;
 use clap::Parser;
+use hex_literal::hex;
+use sha2::{Digest, Sha256};
 
 // Command line arguments
 #[derive(Parser, Debug)]
@@ -103,9 +105,13 @@ struct Args {
     #[clap(long, default_value_t = false, value_parser)]
     no_cameraskipfix: bool,
 
-     /// If set, do not patch the glueXML signature check.
+    /// If set, do not patch the glueXML signature check.
     #[clap(long, default_value_t = false, value_parser)]
     no_disabel_gluexml_signature_check: bool,
+
+    /// If set, do not check the signature of the WOW executeable.
+    #[clap(long, default_value_t = false, value_parser)]
+    no_hash_check: bool,
 }
 
 /**
@@ -138,6 +144,10 @@ fn replace(haystack: &mut Vec<u8>, find: &Vec<u8>, replace: &Vec<u8>) -> bool {
     return true;
 }
 
+const EXPECTED_HASH: [u8; 32] = hex!(
+    "b4756d38ef207c02ed651f4952bd89a70b4857b73a33413339e1b285b28d2dc7"
+);
+
 fn main() -> ExitCode {
     let args = Args::parse();
 
@@ -151,20 +161,29 @@ fn main() -> ExitCode {
         }
     };
 
+    if !args.no_hash_check && Sha256::digest(&file).as_slice() != EXPECTED_HASH {
+        eprintln!("Hash mismatch: file is the wrong version or has been modified.");
+        eprintln!("Use --no-hash-check to continue with out hash check.");
+        return ExitCode::from(1);
+    }
+
     let outfile_path = OsString::from(&args.outfile);
 
     /*
      * PATCHES PATCHES PATCHES PATCHES
      */
-    // Disable GlueXML signature checks
+    // GlueXML signature check patch
     if !args.no_disabel_gluexml_signature_check {
+        let patches: [(usize, Vec<u8>); 4] = [
+            (0x2F113A, vec![0xEB, 0x19]),
+            (0x2F1158, vec![0x03]),
+            (0x2F11A7, vec![0x03]),
+            (0x2F11F0, vec![0xEB, 0xB2]),
+        ];
         print!("Applying patch: Disable GlueXML signature Check...");
-        file[0x2f113a] = 0xeb;
-        file[0x2f113b] = 0x19;
-        file[0x2f1158] = 0x03;
-        file[0x2f11a7] = 0x03;
-        file[0x2f11f0] = 0xeb;
-        file[0x2f11f1] = 0xb2;
+        for (address, bytes) in patches.iter() {
+            file[*address..*address+bytes.len()].copy_from_slice(&bytes);
+        }
         println!(" Success!");
     }
     // Large address aware patch

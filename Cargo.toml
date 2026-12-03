@@ -1,6 +1,6 @@
 [package]
 name = "vanilla-tweaks"
-version = "1.6.0"
+version = "1.7.0"
 edition = "2021"
 authors = ["burneddi <burneddi@protonmail.com>"]
 
@@ -8,3 +8,5 @@ authors = ["burneddi <burneddi@protonmail.com>"]
 
 [dependencies]
 clap = { version = "3.2.8", features = ["derive"] }
+hex-literal = "1.1.0"
+sha2 = "0.11.3"
