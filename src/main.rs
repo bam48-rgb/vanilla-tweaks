@@ -158,12 +158,14 @@ fn main() -> ExitCode {
      */
     // Disable GlueXML signature checks
     if !args.no_disabel_gluexml_signature_check {
+        print!("Applying patch: Disable GlueXML signature Check...");
         file[0x2f113a] = 0xeb;
         file[0x2f113b] = 0x19;
         file[0x2f1158] = 0x03;
         file[0x2f11a7] = 0x03;
         file[0x2f11f0] = 0xeb;
         file[0x2f11f1] = 0xb2;
+        println!(" Success!");
     }
     // Large address aware patch
     if !args.no_largeaddressaware {
